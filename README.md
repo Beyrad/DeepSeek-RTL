@@ -123,3 +123,6 @@ path the real extension uses.
   Persian.
 - Only `chat.deepseek.com` is targeted. To support another host, add it to
   `content_scripts[0].matches` in `manifest.json`.
+
+
+Written by deepseek v4.1 flash + opencode
