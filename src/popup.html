@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DeepSeek RTL</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="card">
+      <header class="head">
+        <img src="../icons/icon48.png" alt="" width="38" height="38" />
+        <div class="titles">
+          <h1>DeepSeek RTL</h1>
+          <p class="sub">چیدمان راست‌به‌چپ پاسخ‌ها</p>
+        </div>
+      </header>
+
+      <label class="row" for="enabled">
+        <span class="row-text">
+          <strong>Enable</strong>
+          <small id="stateText">On</small>
+        </span>
+        <input id="enabled" class="switch" type="checkbox" />
+      </label>
+
+      <section
+        class="modes"
+        id="modes"
+        role="radiogroup"
+        aria-label="Direction mode"
+      >
+        <button type="button" data-mode="auto" role="radio" aria-checked="true">
+          Auto detect
+        </button>
+        <button type="button" data-mode="force" role="radio" aria-checked="false">
+          Force RTL
+        </button>
+      </section>
+
+      <p class="hint" id="hint">
+        Auto: each paragraph follows its own language.
+      </p>
+
+      <footer class="foot">
+        <span class="keys"><kbd>Alt</kbd><kbd>Shift</kbd><kbd>R</kbd></span>
+        <span>toggle</span>
+      </footer>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

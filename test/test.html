@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="fa">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DeepSeek RTL — local test</title>
+
+    <!-- Storage shim so content.js runs outside the extension. -->
+    <script>
+      window.chrome = window.chrome || {};
+      (function () {
+        if (window.chrome.storage) return;
+        const params = new URLSearchParams(location.search);
+        const initial = {
+          enabled: !params.has('off'),
+          mode: params.has('force') ? 'force' : 'auto',
+        };
+        const state = { dsrtl: initial };
+        const listeners = new Set();
+        window.chrome.storage = {
+          sync: {
+            get(key, cb) {
+              cb({ [key]: state[key] });
+            },
+            set(obj) {
+              const changes = {};
+              for (const key of Object.keys(obj)) {
+                changes[key] = { oldValue: state[key], newValue: obj[key] };
+              }
+              Object.assign(state, obj);
+              listeners.forEach((fn) => fn(changes, 'sync'));
+            },
+          },
+          onChanged: {
+            addListener(fn) {
+              listeners.add(fn);
+            },
+          },
+        };
+        window.__testState = state;
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../src/content.css" />
+    <style>
+      :root {
+        --bg: #1b1d22;
+        --panel: #23262d;
+        --line: #333842;
+        --fg: #e8eaef;
+        --muted: #98a0ae;
+        --accent: #7c93ff;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: var(--bg); color: var(--fg); }
+      body {
+        font: 15px/1.85 system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+        padding: 28px 16px 80px;
+      }
+      .wrap { max-width: 780px; margin: 0 auto; }
+      h1 { font-size: 20px; margin: 0 0 4px; }
+      .lead { color: var(--muted); margin: 0 0 20px; font-size: 13.5px; }
+      .bar {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+        padding: 10px 12px; margin-bottom: 22px;
+        border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+        position: sticky; top: 8px; z-index: 9; backdrop-filter: blur(8px);
+      }
+      .bar button {
+        padding: 6px 11px; border-radius: 8px; border: 1px solid var(--line);
+        background: transparent; color: var(--fg); font: inherit; font-size: 12.5px;
+        cursor: pointer;
+      }
+      .bar button.on { background: rgba(124, 147, 255, 0.18); border-color: var(--accent); }
+      .spacer { flex: 1; }
+      .msg { margin-bottom: 26px; }
+      .ds-markdown {
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: 14px; padding: 16px 20px;
+      }
+      .bubble {
+        max-width: 78%; margin-inline-start: auto;
+        background: #2c3346; border-radius: 14px; padding: 10px 16px;
+      }
+      .composer {
+        position: fixed; inset-inline: 0; bottom: 0;
+        padding: 12px 16px 16px; background: linear-gradient(transparent, var(--bg) 35%);
+      }
+      .composer textarea {
+        display: block; width: 100%; max-width: 780px; margin: 0 auto;
+        min-height: 54px; resize: vertical; padding: 13px 15px;
+        border-radius: 12px; border: 1px solid var(--line);
+        background: var(--panel); color: var(--fg);
+        font: 14.5px/1.6 inherit; outline: none;
+      }
+      code {
+        background: rgba(255, 255, 255, 0.08); border-radius: 5px;
+        padding: 1px 5px; font-size: 0.88em;
+      }
+      pre {
+        direction: ltr; background: #14161a; border: 1px solid var(--line);
+        border-radius: 10px; padding: 12px 14px; overflow: auto; font-size: 13px;
+      }
+      pre code { background: none; padding: 0; }
+      blockquote {
+        margin: 12px 0; padding: 2px 0 2px 14px;
+        border-left: 3px solid var(--accent); color: var(--muted);
+      }
+      table { width: 100%; border-collapse: collapse; font-size: 14px; }
+      th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; }
+      th { background: #2a2e37; }
+      .tag {
+        display: inline-block; font-size: 11px; letter-spacing: 0.04em;
+        color: var(--muted); text-transform: uppercase; margin-bottom: 6px;
+      }
+      ul, ol { padding-left: 1.5em; }
+      .katex { font-family: 'Cambria Math', serif; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>DeepSeek RTL — local test</h1>
+      <p class="lead">
+        Mirrors DeepSeek&rsquo;s Markdown markup. Persian blocks should be
+        right-aligned, English blocks untouched, code always LTR.
+      </p>
+
+      <div class="bar">
+        <button id="toggle" class="on">Extension: on</button>
+        <button id="mode-auto" class="on">Auto</button>
+        <button id="mode-force">Force RTL</button>
+        <span class="spacer"></span>
+        <button id="stream">Simulate streaming</button>
+      </div>
+
+      <div class="msg">
+        <span class="tag">Assistant · Persian</span>
+        <div class="ds-markdown">
+          <p>
+            هوش مصنوعی می‌تواند متن فارسی را به‌خوبی درک کند، اما بعضی وقت‌ها
+            چیدمان جمله‌ها به‌هم می‌ریزد و نقطهٔ پایان جمله به سمت اشتباه می‌رود.
+          </p>
+          <p>
+            این افزونه جهت هر پاراگراف را جداگانه تشخیص می‌دهد تا متن فارسی
+            راست‌به‌چپ و متن انگلیسی چپ‌به‌راست بماند.
+          </p>
+        </div>
+      </div>
+
+      <div class="msg">
+        <span class="tag">Assistant · Mixed + inline code</span>
+        <div class="ds-markdown">
+          <p>
+            برای نصب پکیج کافی است دستور <code>npm install deepseek-rtl</code> را
+            در ترمینال اجرا کنید و بعد فایل <code>manifest.json</code> را باز
+            کنید. نسخهٔ ۱.۰.۰ در تاریخ ۱۴۰۵/۰۸/۲۷ منتشر شد.
+          </p>
+          <p>
+            The <code>build</code> command compiles everything and takes about
+            2.5 seconds on a modern laptop.
+          </p>
+        </div>
+      </div>
+
+      <div class="msg">
+        <span class="tag">Assistant · Headings, lists, quote</span>
+        <div class="ds-markdown">
+          <h3>سه مرحلهٔ ساده</h3>
+          <ol>
+            <li>افزونه را در کروم بارگذاری کنید.</li>
+            <li>صفحهٔ چت دیپ‌سیک را باز کنید.</li>
+            <li>
+              از منوی افزونه حالت
+              <strong>تشخیص خودکار</strong>
+              را انتخاب کنید.
+            </li>
+          </ol>
+          <ul>
+            <li>فهرست نشانه‌ها باید سمت راست باشد.</li>
+            <li>
+              <ul>
+                <li>زیرفهرست هم باید تودرتو و راست‌چین بماند.</li>
+              </ul>
+            </li>
+            <li>کدها و اعداد بدون تغییر بمانند.</li>
+          </ul>
+          <blockquote>
+            نقل‌قول: اگر متن ترکیبی از فارسی و English باشد، باز هم درست نمایش
+            داده می‌شود.
+          </blockquote>
+        </div>
+      </div>
+
+      <div class="msg">
+        <span class="tag">Assistant · English only (must stay LTR)</span>
+        <div class="ds-markdown">
+          <p>
+            This paragraph is intentionally English-only. It should remain
+            left-to-right, left-aligned, and completely untouched by the
+            extension.
+          </p>
+          <ul>
+            <li>Markdown list item in English.</li>
+            <li>Second item with a <code>code span</code>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="msg">
+        <span class="tag">Assistant · Table + code block</span>
+        <div class="ds-markdown">
+          <table>
+            <thead>
+              <tr>
+                <th>ویژگی</th>
+                <th>مقدار</th>
+                <th>توضیح</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>سرعت</td>
+                <td>سریع</td>
+                <td>بدون پولینگ و بدون تأخیر</td>
+              </tr>
+              <tr>
+                <td>وضعیت</td>
+                <td>فعال</td>
+                <td>فقط روی chat.deepseek.com</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>و بعد یک قطعه‌کد که باید کاملاً چپ‌به‌راست بماند:</p>
+          <pre><code>const dir = block.dir === 'rtl' ? 'right' : 'left';
+console.log(`align: ${dir}`);</code></pre>
+          <p>
+            فرمول ریاضی <span class="katex">E = mc²</span> هم نباید جابه‌جا شود.
+          </p>
+        </div>
+      </div>
+
+      <div class="msg">
+        <span class="tag">User · plain bubble</span>
+        <div class="bubble">سلام! می‌خواهم پاسخ‌ها راست‌به‌چپ نمایش داده شوند.</div>
+      </div>
+
+      <div class="msg">
+        <span class="tag">Assistant · streamed answer</span>
+        <div class="ds-markdown" id="stream-box">
+          <p id="stream-target">در حال آماده‌سازی…</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <textarea placeholder="پیام خود را بنویسید…"></textarea>
+    </div>
+
+    <script src="../src/content.js"></script>
+    <script>
+      const state = window.__testState;
+      const toggle = document.getElementById('toggle');
+      const auto = document.getElementById('mode-auto');
+      const force = document.getElementById('mode-force');
+
+      function render(current) {
+        toggle.textContent = 'Extension: ' + (current.enabled ? 'on' : 'off');
+        toggle.classList.toggle('on', current.enabled);
+        auto.classList.toggle('on', current.enabled && current.mode === 'auto');
+        force.classList.toggle('on', current.enabled && current.mode === 'force');
+      }
+
+      function apply(patch) {
+        window.chrome.storage.sync.set({
+          dsrtl: { ...state.dsrtl, ...patch },
+        });
+        render(state.dsrtl);
+      }
+
+      toggle.addEventListener('click', () =>
+        apply({ enabled: !state.dsrtl.enabled })
+      );
+      auto.addEventListener('click', () => apply({ mode: 'auto', enabled: true }));
+      force.addEventListener('click', () => apply({ mode: 'force', enabled: true }));
+
+      render(state.dsrtl);
+
+      // ?cycle turns the extension off right after start to prove cleanup.
+      if (new URLSearchParams(location.search).has('cycle')) {
+        apply({ enabled: false });
+      }
+
+      const target = document.getElementById('stream-target');
+      const chunks = [
+        'این ', 'متن ', 'به‌صورت ', 'تدریجی ', 'و ', 'مثل ', 'پاسخ ',
+        'واقعی ', 'دیپ‌سیک ', 'تایپ ', 'می‌شود ', 'تا ', 'آزمایش ', 'کنیم ',
+        'که ', 'جهت ', 'متن ', 'در ', 'حین ', 'استریم ', 'درست ', 'بماند.',
+      ];
+      document.getElementById('stream').addEventListener('click', () => {
+        target.textContent = '';
+        let i = 0;
+        const timer = setInterval(() => {
+          target.textContent += chunks[i++];
+          if (i >= chunks.length) clearInterval(timer);
+        }, 90);
+      });
+    </script>
+  </body>
+</html>

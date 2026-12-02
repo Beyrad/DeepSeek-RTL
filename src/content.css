@@ -1,0 +1,64 @@
+/* DeepSeek RTL — every rule is scoped to html.dsrtl-on, so disabling the
+ * extension removes all styling without touching the page markup.
+ */
+
+/* Alignment follows the direction we computed per block. We only force
+ * right-alignment for RTL blocks; LTR blocks keep the site's own alignment. */
+html.dsrtl-on [data-dsrtl='rtl'] {
+  text-align: right;
+}
+
+/* Code, keyboard keys and math stay LTR and are isolated from the Persian
+ * sentence around them so punctuation/numbers never jump sides. */
+html.dsrtl-on pre,
+html.dsrtl-on code,
+html.dsrtl-on kbd,
+html.dsrtl-on samp,
+html.dsrtl-on .katex,
+html.dsrtl-on .katex-display,
+html.dsrtl-on math {
+  direction: ltr !important;
+  unicode-bidi: isolate;
+}
+html.dsrtl-on pre {
+  text-align: left !important;
+}
+
+/* Lists: move indentation to the start (right) side in RTL blocks. */
+html.dsrtl-on ul[data-dsrtl='rtl'],
+html.dsrtl-on ol[data-dsrtl='rtl'] {
+  padding-left: 0 !important;
+  padding-right: 1.5em !important;
+}
+html.dsrtl-on ul[data-dsrtl='rtl'] ul,
+html.dsrtl-on ul[data-dsrtl='rtl'] ol,
+html.dsrtl-on ol[data-dsrtl='rtl'] ul,
+html.dsrtl-on ol[data-dsrtl='rtl'] ol {
+  padding-right: 1.2em !important;
+}
+
+/* Blockquotes: mirror the accent bar and paddings. */
+html.dsrtl-on blockquote[data-dsrtl='rtl'] {
+  border-left: 0 !important;
+  border-right: 2px solid rgba(128, 128, 128, 0.45) !important;
+  padding-left: 0 !important;
+  padding-right: 1em !important;
+}
+
+/* RTL tables: header/cell text hugs the right side. */
+html.dsrtl-on table[data-dsrtl='rtl'] th,
+html.dsrtl-on table[data-dsrtl='rtl'] td {
+  text-align: right;
+}
+
+/* Composer / editable areas. */
+html.dsrtl-on [data-dsrtl-input='1'] {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+html.dsrtl-on [data-dsrtl-input='1'][dir='rtl'] {
+  text-align: right;
+}
+html.dsrtl-on [data-dsrtl-input='1'][dir='ltr'] {
+  text-align: left;
+}
